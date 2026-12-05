@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stafflinker – Kartat e tavolinave</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0a0a0a;
+    --paper: #ffffff;
+    --soft: #f2f2f2;
+    --line: #d9d9d9;
+    --muted: #6f6f6f;
+  }
+
+  body {
+    font-family: 'Sora', Arial, sans-serif;
+    background: var(--soft);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  header { text-align: center; margin-bottom: 2rem; }
+  header h1 { font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 500; letter-spacing: 0.02em; }
+  header p { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+  .layout {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 700px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.4rem;
+  }
+
+  .panel-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding-bottom: 0.8rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .field { margin-bottom: 1rem; }
+  label { display: block; font-size: 0.78rem; font-weight: 500; margin-bottom: 5px; }
+  .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  input[type="text"], input[type="url"], input[type="number"] {
+    width: 100%;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 13px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(0,0,0,0.08); }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: #333; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+
+  .divider { height: 1px; background: var(--line); margin: 1.3rem 0; }
+
+  .preview {
+    position: sticky;
+    top: 1.5rem;
+  }
+  .preview-wrap {
+    background: var(--soft);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
+  #card { width: 100%; max-width: 340px; height: auto; display: block; }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: all .3s;
+    pointer-events: none;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kartat e tavolinave</h1>
+  <p>Ndrysho numrin e tavolinës dhe linkun, shkarko ose printo.</p>
+</header>
+
+<div class="layout">
+
+  <div class="panel">
+    <div class="panel-title">Cilësimet</div>
+
+    <div class="field">
+      <label for="inp-table">Numri i tavolinës</label>
+      <input type="text" id="inp-table" value="1" placeholder="1" maxlength="6" autocomplete="off" />
+      <div class="hint">Shkruaj 1 dhe del "Table 01". Mund të shkruash edhe shkronja, p.sh. A3.</div>
+    </div>
+
+    <div class="field">
+      <label for="inp-url">Linku i QR code</label>
+      <input type="url" id="inp-url" placeholder="https://linku-yt.com" autocomplete="off" />
+    </div>
+
+    <div class="btn-row">
+      <button class="btn solid" id="btn-dl">Shkarko PNG</button>
+      <button class="btn" id="btn-print">Printo</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel-title" style="border:none;padding-bottom:0;margin-bottom:0.8rem;">Disa tavolina njëherësh</div>
+    <div class="row">
+      <div class="field">
+        <label for="inp-from">Nga</label>
+        <input type="number" id="inp-from" value="1" min="1" max="999" />
+      </div>
+      <div class="field">
+        <label for="inp-to">Deri</label>
+        <input type="number" id="inp-to" value="10" min="1" max="999" />
+      </div>
+    </div>
+    <button class="btn" id="btn-series">Shkarko të gjitha</button>
+    <div class="hint">Përdor të njëjtin link për të gjitha. Nëse shfletuesi pyet për shkarkime të shumta, lejoji.</div>
+  </div>
+
+  <div class="panel preview">
+    <div class="panel-title">Parapamja</div>
+    <div class="preview-wrap">
+      <canvas id="card"></canvas>
+    </div>
+    <div class="hint" style="margin-top:12px;">
+      QR është në panel të bardhë, kështu skanohet nga çdo telefon. Testoje me telefonin para se të printosh.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var W = 1000, H = 1760;
+  var SANS = '"Sora", Arial, Helvetica, sans-serif';
+  var SERIF = '"DM Serif Display", "Times New Roman", Times, serif';
+
+  var cardEl = document.getElementById('card');
+  var tableInp = document.getElementById('inp-table');
+  var urlInp = document.getElementById('inp-url');
+  var fontsReady = false;
+  var timer = null;
+
+  function loadFonts() {
+    if (!document.fonts || !document.fonts.load) { fontsReady = true; return Promise.resolve(); }
+    var sample = 'STAFFLINKER TABLE 0123456789 Lini një vlerësim për shërbimin dhe vendin Leave a review SKANO ME KAMERËN';
+    return Promise.all([
+      document.fonts.load('500 40px "Sora"', sample),
+      document.fonts.load('400 40px "Sora"', sample),
+      document.fonts.load('400 300px "DM Serif Display"', '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    ]).catch(function () {}).then(function () { fontsReady = true; });
+  }
+
+  function formatLabel(raw) {
+    var v = (raw || '').trim();
+    if (!v) return '00';
+    if (/^\d+$/.test(v)) return v.length < 2 ? ('0' + v) : v;
+    return v.toUpperCase();
+  }
+
+  function spaced(ctx, text, cx, y, spacing) {
+    var widths = [], total = 0, i;
+    for (i = 0; i < text.length; i++) {
+      var w = ctx.measureText(text[i]).width;
+      widths.push(w);
+      total += w;
+    }
+    total += spacing * (text.length - 1);
+    var x = cx - total / 2;
+    ctx.textAlign = 'left';
+    for (i = 0; i < text.length; i++) {
+      ctx.fillText(text[i], x, y);
+      x += widths[i] + spacing;
+    }
+    return { left: cx - total / 2, right: cx + total / 2 };
+  }
+
+  function fitFont(ctx, text, weight, size, family, maxW) {
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    var w = ctx.measureText(text).width;
+    if (w > maxW) {
+      size = Math.floor(size * maxW / w);
+      ctx.font = weight + ' ' + size + 'px ' + family;
+    }
+    return size;
+  }
+
+  function makeQR(text, size) {
+    var tmp = document.createElement('div');
+    tmp.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+    document.body.appendChild(tmp);
+    var out = null;
+    try {
+      new QRCode(tmp, {
+        text: text,
+        width: size,
+        height: size,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      out = tmp.querySelector('canvas');
+      if (out) {
+        var copy = document.createElement('canvas');
+        copy.width = out.width; copy.height = out.height;
+        copy.getContext('2d').drawImage(out, 0, 0);
+        out = copy;
+      }
+    } catch (e) { out = null; }
+    document.body.removeChild(tmp);
+    return out;
+  }
+
+  function drawCard(canvas, tableRaw, link) {
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var cx = W / 2;
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#fff';
+    ctx.textBaseline = 'middle';
+
+    // double frame
+    ctx.lineWidth = 2;
+    ctx.strokeRect(40, 40, W - 80, H - 80);
+    ctx.lineWidth = 7;
+    ctx.strokeRect(60, 60, W - 120, H - 120);
+
+    // brand
+    ctx.font = '500 50px ' + SANS;
+    var b = spaced(ctx, 'STAFFLINKER', cx, 190, 20);
+    ctx.fillRect(130, 189, b.left - 30 - 130, 3);
+    ctx.fillRect(b.right + 30, 189, W - 130 - (b.right + 30), 3);
+
+    // TABLE label
+    ctx.font = '400 38px ' + SANS;
+    spaced(ctx, 'TABLE', cx, 385, 24);
+
+    // number
+    var label = formatLabel(tableRaw);
+    var size = 320;
+    ctx.font = '400 ' + size + 'px ' + SERIF;
+    var nw = ctx.measureText(label).width;
+    var maxW = 720;
+    if (nw > maxW) {
+      size = Math.floor(size * maxW / nw);
+      ctx.font = '400 ' + size + 'px ' + SERIF;
+    }
+    ctx.textAlign = 'center';
+    ctx.fillText(label, cx, 600);
+
+    // divider with diamond
+    var dy = 800;
+    ctx.fillRect(cx - 190, dy - 1, 150, 3);
+    ctx.fillRect(cx + 40, dy - 1, 150, 3);
+    ctx.save();
+    ctx.translate(cx, dy);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-11, -11, 22, 22);
+    ctx.restore();
+
+    // texts
+    ctx.textAlign = 'center';
+    var TXT_MAX = 760;
+    var sq = 'Lini një vlerësim për shërbimin dhe vendin';
+    var en = 'Leave a review for the service and the venue';
+    fitFont(ctx, sq, '500', 42, SANS, TXT_MAX);
+    ctx.fillText(sq, cx, 895);
+    fitFont(ctx, en, '400', 36, SANS, TXT_MAX);
+    ctx.fillText(en, cx, 960);
+
+    // QR panel
+    var panel = 580, px = (W - panel) / 2, py = 1030, pad = 50;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(px, py, panel, panel);
+
+    var inner = panel - pad * 2;
+    var qr = link ? makeQR(link, inner) : null;
+    if (qr) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(qr, px + pad, py + pad, inner, inner);
+    } else {
+      ctx.fillStyle = '#000';
+      ctx.font = '500 40px ' + SANS;
+      ctx.textAlign = 'center';
+      ctx.fillText('QR CODE', cx, py + panel / 2);
+    }
+
+    // corner marks on panel
+    ctx.fillStyle = '#000';
+    var m = 14, L = 30, T = 6;
+    ctx.fillRect(px + m, py + m, L, T); ctx.fillRect(px + m, py + m, T, L);
+    ctx.fillRect(px + panel - m - L, py + m, L, T); ctx.fillRect(px + panel - m - T, py + m, T, L);
+    ctx.fillRect(px + m, py + panel - m - T, L, T); ctx.fillRect(px + m, py + panel - m - L, T, L);
+    ctx.fillRect(px + panel - m - L, py + panel - m - T, L, T); ctx.fillRect(px + panel - m - T, py + panel - m - L, T, L);
+
+    // bottom line
+    ctx.fillStyle = '#fff';
+    ctx.font = '400 28px ' + SANS;
+    spaced(ctx, 'SKANO ME KAMERËN  •  SCAN ME', cx, 1665, 7);
+  }
+
+  function render() {
+    drawCard(cardEl, tableInp.value, urlInp.value.trim());
+  }
+
+  function scheduleRender() {
+    clearTimeout(timer);
+    timer = setTimeout(render, 120);
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  function ensureReady() {
+    return fontsReady ? Promise.resolve() : loadFonts();
+  }
+
+  function fileName(raw) {
+    return 'table-' + formatLabel(raw).toLowerCase().replace(/[^a-z0-9]+/g, '') + '.png';
+  }
+
+  function saveCanvas(canvas, name) {
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); resolve(); }, 400);
+      }, 'image/png');
+    });
+  }
+
+  function needLink() {
+    if (!urlInp.value.trim()) { showToast('Vendos linkun e QR code'); urlInp.focus(); return true; }
+    return false;
+  }
+
+  document.getElementById('btn-dl').addEventListener('click', function () {
+    if (needLink()) return;
+    ensureReady().then(function () {
+      render();
+      return saveCanvas(cardEl, fileName(tableInp.value));
+    }).then(function () { showToast('PNG u shkarkua'); });
+  });
+
+  document.getElementById('btn-print').addEventListener('click', function () {
+    if (needLink()) return;
+    ensureReady().then(function () {
+      render();
+      var data = cardEl.toDataURL('image/png');
+      var frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.appendChild(frame);
+      var doc = frame.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><style>' +
+        '@page{margin:0}html,body{margin:0;padding:0;background:#000}' +
+        'img{display:block;margin:0 auto;max-width:100%;max-height:100vh;object-fit:contain}' +
+        '</style></head><body><img src="' + data + '"></body></html>');
+      doc.close();
+      var img = doc.querySelector('img');
+      var go = function () {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        setTimeout(function () { document.body.removeChild(frame); }, 2000);
+      };
+      if (img.complete) go(); else img.onload = go;
+    });
+  });
+
+  document.getElementById('btn-series').addEventListener('click', function () {
+    if (needLink()) return;
+    var from = parseInt(document.getElementById('inp-from').value, 10);
+    var to = parseInt(document.getElementById('inp-to').value, 10);
+    if (isNaN(from) || isNaN(to) || from < 1 || to < from) { showToast('Kontrollo fushat Nga / Deri'); return; }
+    if (to - from > 199) { showToast('Maksimumi 200 tavolina njëherësh'); return; }
+    var link = urlInp.value.trim();
+    var off = document.createElement('canvas');
+    ensureReady().then(function () {
+      var chain = Promise.resolve();
+      for (var n = from; n <= to; n++) {
+        (function (num) {
+          chain = chain.then(function () {
+            drawCard(off, String(num), link);
+            return saveCanvas(off, fileName(String(num)));
+          });
+        })(n);
+      }
+      return chain;
+    }).then(function () { showToast('U shkarkuan ' + (to - from + 1) + ' karta'); });
+  });
+
+  tableInp.addEventListener('input', scheduleRender);
+  urlInp.addEventListener('input', scheduleRender);
+
+  render();
+  loadFonts().then(render);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>
